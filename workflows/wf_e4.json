@@ -1,0 +1,398 @@
+{
+ "prompt": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "ltx-2.5-22b-dev-transformer-comfy-int8-convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "lora_name": "ltx-2.5-22b-distilled-lora-450-bf16.safetensors",
+    "strength_model": 0.8
+   }
+  },
+  "3": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+    "type": "ltxv",
+    "device": "default"
+   }
+  },
+  "4": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "3",
+     0
+    ],
+    "text": "Close-up of an elderly fisherman in his mid-70s inside a dimly lit wooden hut, illuminated by a single flickering candle flame at lower left. Weathered matte skin, deep creases, thick grey beard, wool cap. He holds his gaze on the flame, blinks slowly once, exhales a pale wisp of cold breath fog, and softly speaks: 'Still one more net to dry.' Slow subtle dolly push-in on an 85mm lens, shallow depth of field locked on his near eye, warm practical candlelight against cool blue-grey shadow fill, 16mm Kodak Vision3 500T film look. Audio: quiet candle wick hiss, sea wind outside wooden planks, gentle creaking rope, soft murmured male voice, faint low cello drone."
+   }
+  },
+  "5": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "3",
+     0
+    ],
+    "text": "pc game, console game, video game, cartoon, childish, ugly"
+   }
+  },
+  "6": {
+   "class_type": "LTXVConditioning",
+   "inputs": {
+    "positive": [
+     "4",
+     0
+    ],
+    "negative": [
+     "5",
+     0
+    ],
+    "frame_rate": 24.0
+   }
+  },
+  "7": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "ltx-2.5-video-vae-conv-bf16.safetensors"
+   }
+  },
+  "8": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "ltx-2.5-audio-vae-bf16.safetensors"
+   }
+  },
+  "9": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "bench2026/S1_ltx_anchor.png"
+   }
+  },
+  "10": {
+   "class_type": "LTXVPreprocess",
+   "inputs": {
+    "image": [
+     "9",
+     0
+    ],
+    "img_compression": 18
+   }
+  },
+  "11": {
+   "class_type": "EmptyLTXVLatentVideo",
+   "inputs": {
+    "width": 672,
+    "height": 384,
+    "length": 121,
+    "batch_size": 1
+   }
+  },
+  "12": {
+   "class_type": "LTXVEmptyLatentAudio",
+   "inputs": {
+    "frames_number": 121,
+    "frame_rate": 24.0,
+    "batch_size": 1,
+    "audio_vae": [
+     "8",
+     0
+    ]
+   }
+  },
+  "13": {
+   "class_type": "LTXVImgToVideoInplace",
+   "inputs": {
+    "vae": [
+     "7",
+     0
+    ],
+    "image": [
+     "10",
+     0
+    ],
+    "latent": [
+     "11",
+     0
+    ],
+    "strength": 0.7,
+    "bypass": false
+   }
+  },
+  "14": {
+   "class_type": "LTXVConcatAVLatent",
+   "inputs": {
+    "video_latent": [
+     "13",
+     0
+    ],
+    "audio_latent": [
+     "12",
+     0
+    ]
+   }
+  },
+  "15": {
+   "class_type": "LTXVDualCFGGuider",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "positive": [
+     "6",
+     0
+    ],
+    "negative": [
+     "6",
+     1
+    ],
+    "video_cfg": 1.0,
+    "audio_cfg": 1.0
+   }
+  },
+  "16": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler_ancestral"
+   }
+  },
+  "17": {
+   "class_type": "ManualSigmas",
+   "inputs": {
+    "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+   }
+  },
+  "18": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 7101
+   }
+  },
+  "19": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "18",
+     0
+    ],
+    "guider": [
+     "15",
+     0
+    ],
+    "sampler": [
+     "16",
+     0
+    ],
+    "sigmas": [
+     "17",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ]
+   }
+  },
+  "20": {
+   "class_type": "LTXVSeparateAVLatent",
+   "inputs": {
+    "av_latent": [
+     "19",
+     0
+    ]
+   }
+  },
+  "21": {
+   "class_type": "LatentUpscaleModelLoader",
+   "inputs": {
+    "model_name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+   }
+  },
+  "22": {
+   "class_type": "LTXVLatentUpsampler",
+   "inputs": {
+    "samples": [
+     "20",
+     0
+    ],
+    "upscale_model": [
+     "21",
+     0
+    ],
+    "vae": [
+     "7",
+     0
+    ]
+   }
+  },
+  "23": {
+   "class_type": "LTXVImgToVideoInplace",
+   "inputs": {
+    "vae": [
+     "7",
+     0
+    ],
+    "image": [
+     "10",
+     0
+    ],
+    "latent": [
+     "22",
+     0
+    ],
+    "strength": 1.0,
+    "bypass": false
+   }
+  },
+  "24": {
+   "class_type": "LTXVConcatAVLatent",
+   "inputs": {
+    "video_latent": [
+     "23",
+     0
+    ],
+    "audio_latent": [
+     "20",
+     1
+    ]
+   }
+  },
+  "25": {
+   "class_type": "LTXVDualCFGGuider",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "positive": [
+     "6",
+     0
+    ],
+    "negative": [
+     "6",
+     1
+    ],
+    "video_cfg": 1.0,
+    "audio_cfg": 1.0
+   }
+  },
+  "26": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler_ancestral"
+   }
+  },
+  "27": {
+   "class_type": "ManualSigmas",
+   "inputs": {
+    "sigmas": "0.85, 0.7250, 0.4219, 0.0"
+   }
+  },
+  "28": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 7102
+   }
+  },
+  "29": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "28",
+     0
+    ],
+    "guider": [
+     "25",
+     0
+    ],
+    "sampler": [
+     "26",
+     0
+    ],
+    "sigmas": [
+     "27",
+     0
+    ],
+    "latent_image": [
+     "24",
+     0
+    ]
+   }
+  },
+  "30": {
+   "class_type": "LTXVSeparateAVLatent",
+   "inputs": {
+    "av_latent": [
+     "29",
+     0
+    ]
+   }
+  },
+  "31": {
+   "class_type": "VAEDecodeTiled",
+   "inputs": {
+    "samples": [
+     "30",
+     0
+    ],
+    "vae": [
+     "7",
+     0
+    ],
+    "tile_size": 512,
+    "overlap": 64,
+    "temporal_size": 64,
+    "temporal_overlap": 16
+   }
+  },
+  "32": {
+   "class_type": "LTXVAudioVAEDecode",
+   "inputs": {
+    "samples": [
+     "30",
+     1
+    ],
+    "audio_vae": [
+     "8",
+     0
+    ]
+   }
+  },
+  "33": {
+   "class_type": "CreateVideo",
+   "inputs": {
+    "images": [
+     "31",
+     0
+    ],
+    "audio": [
+     "32",
+     0
+    ],
+    "fps": 24.0
+   }
+  },
+  "34": {
+   "class_type": "SaveVideo",
+   "inputs": {
+    "video": [
+     "33",
+     0
+    ],
+    "filename_prefix": "bench2026/e4/S1_ltx25_native",
+    "format": "auto",
+    "codec": "auto"
+   }
+  }
+ }
+}

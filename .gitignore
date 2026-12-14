@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Benchmark working data (regenerated locally, never committed)
+bench2026/
+outputs/
+eval/
+*.state.json
+*_state.json
+.processed.json
+
+# Media is intentionally excluded — this repo ships tooling and stills only
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.safetensors
+*.pth
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

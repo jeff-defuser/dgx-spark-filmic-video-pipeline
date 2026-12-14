@@ -1,0 +1,267 @@
+{
+ "prompt": {
+  "1": {
+   "class_type": "LoadVideo",
+   "inputs": {
+    "file": "bench2026/S1_e2a_draft.mp4"
+   }
+  },
+  "2": {
+   "class_type": "GetVideoComponents",
+   "inputs": {
+    "video": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "MiniMaxH3SolEngineDraftToLTXT8Advanced",
+   "inputs": {
+    "frames": [
+     "2",
+     0
+    ],
+    "fps": [
+     "2",
+     2
+    ],
+    "target_width": 1920,
+    "target_height": 1088,
+    "frame_policy": "trim_to_8n_plus_1"
+   }
+  },
+  "4": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "ltx-2.5-video-vae-conv-bf16.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "3",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ]
+   }
+  },
+  "8": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "ltx-2.5-22b-dev-transformer-comfy-int8-convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "9": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "8",
+     0
+    ],
+    "lora_name": "ltx-2.5-22b-distilled-lora-450-bf16.safetensors",
+    "strength_model": 0.8
+   }
+  },
+  "10": {
+   "class_type": "MiniMaxH3SolEngineLTXIdentityRefinerSetupT8Advanced",
+   "inputs": {
+    "model": [
+     "9",
+     0
+    ],
+    "enabled": true,
+    "schedule_mode": "identity_preserve_0p5",
+    "manual_sigmas": "0.5, 0.412, 0.350, 0",
+    "attention_backend": "dense_reference",
+    "min_tokens": 4096,
+    "kernel_precision": "bf16_official",
+    "verbose": false
+   }
+  },
+  "11": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+    "type": "ltxv",
+    "device": "default"
+   }
+  },
+  "12": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "text": "SUBJECT:\nAn elderly fisherman, mid-70s, fills the frame in close-up: weathered skin with deep creases around the eyes and mouth, salt-cracked lips, a thick grey beard matted at the chin, a wool cap and oilskin collar. A single candle flame sits just left of frame, close enough that its glow rakes across one cheek. Beats: 0–2s he holds still, only the flame trembling and his eyes tracking it; 2–3.5s one slow blink, upper lid dropping and returning over roughly 700 milliseconds; 3.5–5s he exhales through the mouth, a pale fog rising from his lips and drifting right into the cold air; 5–7s his lips part and he murmurs the line; 7–8s the fog thins, his gaze stays on the flame.\n\nCOMPOSITION:\n1344x768. Face occupies the right two-thirds, nose bridge near the frame's vertical centre line. Foreground layer: the candle wick and its soft halo at lower left, out of focus, overlapping the beard edge. Midground: eyes, cheek, beard. Background layer: hut interior — plank wall, hanging net lines, a coil of rope — all far out of focus, reading as dark shapes with faint ember-coloured edges. Parallax between the foreground flame and the face is visible as the camera moves.\n\nLIGHTING:\nOne practical candle as the sole key: visible glowing wick core, orange-amber, with halation blooming around it and flicker amplitude of roughly 15 percent. Light falls off steeply across the face, the far side of the cheek and the beard falling into shadow. Cool ambient fill from an unseen doorway behind camera-left, blue-grey, lifting the shadow side just enough to keep texture. Matte skin, matte wool, matte surfaces throughout. Slight desaturation overall.\n\nCAMERA:\n85mm equivalent, aperture near T2.0, shallow depth of field with the focus plane on the near eye. Start at 0.45m from the face; slow push in on a dolly track, 0.13m of travel over the full 8 seconds, roughly 16mm per second, easing to a stop in the final half second. Simultaneously a 6-degree lateral arc toward the flame side, plus a small handheld breath drift of about 4mm amplitude at 0.5Hz. Focus stays locked on the eye; the foreground flame softens further as distance closes. One continuous take, cuts held to zero.\n\nSTYLE:\nKodak Vision3 500T on 16mm, fine film grain, halation on the flame core, matte skin and fabric, practical light sources with visible filaments, cool ambient fill against warm practicals, slight desaturation, natural motion blur at 24 fps.\n\noverall_soundscape: candle wick ticking and soft flame hiss, sea wind pressing through gaps between planks, rope and net lines creaking, distant water slapping a hull, one slow exhaled breath close to the microphone, faint dripping inside the hut.\n\nnon_diegetic_music: a single sustained low cello drone under the whole shot, one sparse piano note entering at 5s and decaying into the drone.\n\n<d>Still one more net to dry.</d>"
+   }
+  },
+  "13": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "text": ""
+   }
+  },
+  "14": {
+   "class_type": "LTXVConditioning",
+   "inputs": {
+    "positive": [
+     "12",
+     0
+    ],
+    "negative": [
+     "13",
+     0
+    ],
+    "frame_rate": 24.0
+   }
+  },
+  "15": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "model": [
+     "10",
+     0
+    ],
+    "positive": [
+     "14",
+     0
+    ],
+    "negative": [
+     "14",
+     1
+    ],
+    "cfg": 1.0
+   }
+  },
+  "16": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 7101
+   }
+  },
+  "17": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "16",
+     0
+    ],
+    "guider": [
+     "15",
+     0
+    ],
+    "sampler": [
+     "10",
+     1
+    ],
+    "sigmas": [
+     "10",
+     2
+    ],
+    "latent_image": [
+     "7",
+     0
+    ]
+   }
+  },
+  "6": {
+   "class_type": "LatentUpscaleModelLoader",
+   "inputs": {
+    "model_name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+   }
+  },
+  "7": {
+   "class_type": "LTXVLatentUpsampler",
+   "inputs": {
+    "samples": [
+     "5",
+     0
+    ],
+    "upscale_model": [
+     "6",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ]
+   }
+  },
+  "19": {
+   "class_type": "VAEDecodeTiled",
+   "inputs": {
+    "samples": [
+     "17",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ],
+    "tile_size": 512,
+    "overlap": 64,
+    "temporal_size": 64,
+    "temporal_overlap": 16
+   }
+  },
+  "18": {
+   "class_type": "MiniMaxH3OutputTrimT8",
+   "inputs": {
+    "frames": [
+     "19",
+     0
+    ],
+    "start_seconds": 0.0,
+    "duration_seconds": 5.0,
+    "fps": [
+     "2",
+     2
+    ],
+    "audio": [
+     "2",
+     1
+    ]
+   }
+  },
+  "20": {
+   "class_type": "CreateVideo",
+   "inputs": {
+    "images": [
+     "18",
+     0
+    ],
+    "audio": [
+     "18",
+     1
+    ],
+    "fps": [
+     "2",
+     2
+    ]
+   }
+  },
+  "21": {
+   "class_type": "SaveVideo",
+   "inputs": {
+    "video": [
+     "20",
+     0
+    ],
+    "filename_prefix": "bench2026/e2b/S1_ltx3step_vae",
+    "format": "auto",
+    "codec": "auto"
+   }
+  }
+ }
+}

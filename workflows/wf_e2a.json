@@ -1,0 +1,183 @@
+{
+ "prompt": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "3": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "type": "minimax",
+    "device": "default"
+   }
+  },
+  "4": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+   }
+  },
+  "6": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "bench2026/S1_h3_anchor.png"
+   }
+  },
+  "7": {
+   "class_type": "MiniMaxH3ImageToVideo",
+   "inputs": {
+    "clip": [
+     "3",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ],
+    "prompt": "SUBJECT:\nAn elderly fisherman, mid-70s, fills the frame in close-up: weathered skin with deep creases around the eyes and mouth, salt-cracked lips, a thick grey beard matted at the chin, a wool cap and oilskin collar. A single candle flame sits just left of frame, close enough that its glow rakes across one cheek. Beats: 0–2s he holds still, only the flame trembling and his eyes tracking it; 2–3.5s one slow blink, upper lid dropping and returning over roughly 700 milliseconds; 3.5–5s he exhales through the mouth, a pale fog rising from his lips and drifting right into the cold air; 5–7s his lips part and he murmurs the line; 7–8s the fog thins, his gaze stays on the flame.\n\nCOMPOSITION:\n1344x768. Face occupies the right two-thirds, nose bridge near the frame's vertical centre line. Foreground layer: the candle wick and its soft halo at lower left, out of focus, overlapping the beard edge. Midground: eyes, cheek, beard. Background layer: hut interior — plank wall, hanging net lines, a coil of rope — all far out of focus, reading as dark shapes with faint ember-coloured edges. Parallax between the foreground flame and the face is visible as the camera moves.\n\nLIGHTING:\nOne practical candle as the sole key: visible glowing wick core, orange-amber, with halation blooming around it and flicker amplitude of roughly 15 percent. Light falls off steeply across the face, the far side of the cheek and the beard falling into shadow. Cool ambient fill from an unseen doorway behind camera-left, blue-grey, lifting the shadow side just enough to keep texture. Matte skin, matte wool, matte surfaces throughout. Slight desaturation overall.\n\nCAMERA:\n85mm equivalent, aperture near T2.0, shallow depth of field with the focus plane on the near eye. Start at 0.45m from the face; slow push in on a dolly track, 0.13m of travel over the full 8 seconds, roughly 16mm per second, easing to a stop in the final half second. Simultaneously a 6-degree lateral arc toward the flame side, plus a small handheld breath drift of about 4mm amplitude at 0.5Hz. Focus stays locked on the eye; the foreground flame softens further as distance closes. One continuous take, cuts held to zero.\n\nSTYLE:\nKodak Vision3 500T on 16mm, fine film grain, halation on the flame core, matte skin and fabric, practical light sources with visible filaments, cool ambient fill against warm practicals, slight desaturation, natural motion blur at 24 fps.\n\noverall_soundscape: candle wick ticking and soft flame hiss, sea wind pressing through gaps between planks, rope and net lines creaking, distant water slapping a hull, one slow exhaled breath close to the microphone, faint dripping inside the hut.\n\nnon_diegetic_music: a single sustained low cello drone under the whole shot, one sparse piano note entering at 5s and decaying into the drone.\n\n<d>Still one more net to dry.</d>",
+    "width": 1344,
+    "height": 768,
+    "length": 124,
+    "first_frame": [
+     "6",
+     0
+    ]
+   }
+  },
+  "8": {
+   "class_type": "BasicGuider",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "conditioning": [
+     "7",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "res_multistep"
+   }
+  },
+  "10": {
+   "class_type": "BasicScheduler",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "scheduler": "simple",
+    "steps": 8,
+    "denoise": 1.0
+   }
+  },
+  "11": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 7101
+   }
+  },
+  "12": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "11",
+     0
+    ],
+    "guider": [
+     "8",
+     0
+    ],
+    "sampler": [
+     "9",
+     0
+    ],
+    "sigmas": [
+     "10",
+     0
+    ],
+    "latent_image": [
+     "7",
+     1
+    ]
+   }
+  },
+  "13": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "12",
+     0
+    ],
+    "vae": [
+     "4",
+     0
+    ]
+   }
+  },
+  "14": {
+   "class_type": "VAEDecodeAudio",
+   "inputs": {
+    "samples": [
+     "12",
+     0
+    ],
+    "vae": [
+     "5",
+     0
+    ]
+   }
+  },
+  "15": {
+   "class_type": "CreateVideo",
+   "inputs": {
+    "images": [
+     "13",
+     0
+    ],
+    "audio": [
+     "14",
+     0
+    ],
+    "fps": 24.0
+   }
+  },
+  "16": {
+   "class_type": "SaveVideo",
+   "inputs": {
+    "video": [
+     "15",
+     0
+    ],
+    "filename_prefix": "bench2026/e2a/S1_h3_dense8",
+    "format": "auto",
+    "codec": "auto"
+   }
+  }
+ }
+}
